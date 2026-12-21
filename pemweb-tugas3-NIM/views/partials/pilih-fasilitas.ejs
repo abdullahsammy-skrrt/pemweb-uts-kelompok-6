@@ -1,0 +1,37 @@
+<%# Pemilih fasilitas untuk form kamar. Variabel: daftarFasilitas (data master), terpilih ({ id_fasilitas: {kondisi, keterangan} }) %>
+<fieldset class="fp">
+  <legend>Fasilitas Kamar</legend>
+  <% if (daftarFasilitas.length === 0) { %>
+    <p class="catatan">Belum ada jenis fasilitas. <a href="/fasilitas/master/tambah">Tambahkan di menu Fasilitas</a> terlebih dahulu, lalu kembali ke sini.</p>
+  <% } else { %>
+    <p class="catatan">Centang fasilitas yang ada di kamar ini, lalu tentukan kondisinya. Jenis fasilitas lain? <a href="/fasilitas/master/tambah">Tambahkan di menu Fasilitas</a>.</p>
+    <input type="search" class="fp-cari" placeholder="Cari fasilitas..." aria-label="Cari fasilitas">
+    <div class="fp-daftar">
+      <% daftarFasilitas.forEach(f => {
+           const t = terpilih[f.id_fasilitas];
+           const on = !!t;
+           const kondisi = on ? t.kondisi : 'baik';
+           const ket = on ? t.keterangan : ''; %>
+        <div class="fp-item <%= on ? 'dipilih' : '' %>" data-nama="<%= f.nama_fasilitas.toLowerCase() %>">
+          <label class="fp-cek">
+            <input type="checkbox" name="fasilitas" value="<%= f.id_fasilitas %>" <%= on ? 'checked' : '' %>>
+            <span><%= f.nama_fasilitas %></span>
+          </label>
+          <div class="fp-detail kondisi-grup" <%= on ? '' : 'hidden' %>>
+            <select name="kondisi_<%= f.id_fasilitas %>" data-kondisi aria-label="Kondisi <%= f.nama_fasilitas %>">
+              <option value="baik" <%= kondisi === 'baik' ? 'selected' : '' %>>Baik</option>
+              <option value="rusak" <%= kondisi === 'rusak' ? 'selected' : '' %>>Rusak</option>
+            </select>
+            <input type="text" name="keterangan_<%= f.id_fasilitas %>" class="ket-field" maxlength="100"
+                   placeholder="Keterangan kerusakan (wajib)" aria-label="Keterangan kerusakan <%= f.nama_fasilitas %>"
+                   value="<%= ket %>" <%= kondisi === 'rusak' ? 'required' : 'hidden' %>>
+          </div>
+        </div>
+      <% }) %>
+      <p class="fp-kosong catatan" hidden>Tidak ada fasilitas yang cocok.</p>
+    </div>
+    <p class="fp-ringkas catatan"><span class="fp-jumlah">0</span> fasilitas dipilih</p>
+    <p class="fp-error" role="alert" hidden></p>
+  <% } %>
+</fieldset>
+<script src="/fasilitas-form.js"></script>

@@ -1,0 +1,7 @@
+<% if (totalHalaman > 1) { %>
+  <nav class="paginasi" aria-label="Halaman">
+    <% for (let i = 1; i <= totalHalaman; i++) { %>
+      <a href="<%= baseUrl %>?cari=<%= encodeURIComponent(cari) %>&page=<%= i %>" class="<%= i === page ? 'aktif' : '' %>"><%= i %></a>
+    <% } %>
+  </nav>
+<% } %>
