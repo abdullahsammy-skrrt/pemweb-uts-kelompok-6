@@ -21,17 +21,19 @@
   input.pilih { width: 18px; height: 18px; padding: 0; margin: 0; cursor: pointer; accent-color: #f6727f; vertical-align: middle; }
 </style>
 
+<p id="jumlah-tampil" class="catatan" aria-live="polite"></p>
+
 <div class="tabel-wrap">
   <table>
     <thead>
       <tr><th class="kolom-pilih"><input type="checkbox" id="pilih-semua" class="pilih" title="Pilih semua di halaman ini"></th><th>No</th><th>Nama</th><th>Kamar</th><th>No. HP</th><th>Tanggal Masuk</th><th>Status</th><th>Aksi</th></tr>
     </thead>
-    <tbody>
+    <tbody id="tbody-penghuni">
       <% if (data.length === 0) { %>
         <tr><td colspan="8" class="kosong">Tidak ada data.</td></tr>
       <% } %>
       <% data.forEach((r, i) => { %>
-      <tr>
+      <tr data-nama="<%= r.nama %>" data-cari="<%= r.nama %> <%= r.nomor_kamar %>">
         <td class="kolom-pilih"><input type="checkbox" name="ids" value="<%= r.id_penghuni %>" form="form-hapus-banyak" class="pilih"></td>
         <td><%= offset + i + 1 %></td>
         <td><%= r.nama %></td>
@@ -47,38 +49,10 @@
         </td>
       </tr>
       <% }) %>
+      <tr id="baris-tidak-cocok" hidden><td colspan="8" class="kosong">Tidak ada yang cocok di halaman ini. Tekan Enter untuk mencari di semua halaman.</td></tr>
     </tbody>
   </table>
 </div>
-
-<script>
-(function () {
-  var form = document.getElementById('form-hapus-banyak');
-  var tombol = document.getElementById('tombol-hapus-banyak');
-  var semua = document.getElementById('pilih-semua');
-  var kotak = Array.prototype.slice.call(document.querySelectorAll('input[name="ids"]'));
-
-  function jumlahTerpilih() {
-    return kotak.filter(function (k) { return k.checked; }).length;
-  }
-
-  function perbarui() {
-    var n = jumlahTerpilih();
-    tombol.disabled = n === 0;
-    tombol.textContent = n > 0 ? 'Hapus Terpilih (' + n + ')' : 'Hapus Terpilih';
-    semua.checked = kotak.length > 0 && n === kotak.length;
-    semua.indeterminate = n > 0 && n < kotak.length;
-  }
-
-  semua.addEventListener('change', function () {
-    kotak.forEach(function (k) { k.checked = semua.checked; });
-    perbarui();
-  });
-  kotak.forEach(function (k) { k.addEventListener('change', perbarui); });
-
-  perbarui();
-})();
-</script>
 
 <%- include('../partials/paginasi', { baseUrl: '/penghuni' }) %>
 <%- include('../partials/modal-hapus') %>
