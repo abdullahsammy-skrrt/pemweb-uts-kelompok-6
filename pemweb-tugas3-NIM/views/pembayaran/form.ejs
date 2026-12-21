@@ -1,37 +1,43 @@
-<%- include('../partials/header', { judul: item ? 'Edit Pembayaran' : 'Tambah Pembayaran' , aktif: 'pembayaran' }) %>
+<%- include('../partials/header', { judul: item ? 'Edit Pembayaran' : 'Tambah Pembayaran', aktif: 'pembayaran' }) %>
+<link rel="stylesheet" href="/css/modul-pembayaran.css">
 
-    <form method="POST" action="<%= action %>" class="form">
-        <label>Penghuni
-            <select name="id_penghuni" required>
-                <option value="">-- pilih --</option>
-                <% daftarPenghuni.forEach(o=> { %>
-                    <option value="<%= o.id_penghuni %>" <%=item && String(item.id_penghuni)===String(o.id_penghuni)
-                        ? 'selected' : '' %>><%= o.nama + ' (' + o.nomor_kamar + ')' %>
-                    </option>
-                    <% }) %>
-            </select>
-        </label>
-        <label>Periode (bulan)
-            <input type="month" name="periode" required value="<%= item ? (item.periode ?? '') : '' %>">
-        </label>
-        <label>Jumlah (Rp)
-            <input type="number" name="jumlah" required min="0" value="<%= item ? (item.jumlah ?? '') : '' %>">
-        </label>
-        <label>Tanggal Bayar
-            <input type="date" name="tanggal_bayar" value="<%= item ? (item.tanggal_bayar ?? '') : '' %>">
-        </label>
-        <label>Status
-            <select name="status" required>
-                <% ['belum', 'lunas' ,'tertagih'].forEach(s=> { %>
-                    <option value="<%= s %>" <%=item && item.status===s ? 'selected' : '' %>><%= s %>
-                    </option>
-                    <% }) %>
-            </select>
-        </label>
-        <div class="form-aksi">
-            <button type="submit" class="btn btn-primary">Simpan</button>
-            <a class="btn" href="/pembayaran">Batal</a>
-        </div>
-    </form>
+<form method="POST" action="<%= action %>" class="form" id="form-pembayaran" data-mode="<%= item ? 'edit' : 'tambah' %>">
+  <label>Penghuni
+    <select name="id_penghuni" required>
+      <option value="">-- pilih --</option>
+      <% daftarPenghuni.forEach(o => { %>
+        <option value="<%= o.id_penghuni %>" <%= item && String(item.id_penghuni) === String(o.id_penghuni) ? 'selected' : '' %>><%= o.nama + ' (' + o.nomor_kamar + ')' %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Periode (bulan)
+    <input type="month" name="periode" required placeholder="YYYY-MM" pattern="20\d{2}-(0[1-9]|1[0-2])" value="<%= item ? (item.periode ?? '') : '' %>">
+  </label>
+  <label>Jumlah (Rp)
+    <input type="text" name="jumlah" required inputmode="numeric" autocomplete="off" pattern="[1-9][0-9]{0,8}" placeholder="contoh: 3000000" value="<%= item ? (item.jumlah ?? '') : '' %>">
+  </label>
+  <label>Tanggal Bayar
+    <input type="date" name="tanggal_bayar" value="<%= item ? (item.tanggal_bayar ?? '') : '' %>">
+  </label>
+  <label>Status
+    <select name="status" required>
+      <% ['belum', 'lunas', 'tertagih'].forEach(s => { %>
+        <option value="<%= s %>" <%= item && item.status === s ? 'selected' : '' %>><%= s %></option>
+      <% }) %>
+    </select>
+  </label>
 
-    <%- include('../partials/footer') %>
+  <div class="pratinjau" aria-live="polite">
+    <h2>Pratinjau</h2>
+    <p class="catatan">Tampilan data sebelum disimpan. Berubah otomatis saat Anda mengisi formulir.</p>
+    <div id="pratinjau-isi"></div>
+  </div>
+
+  <div class="form-aksi">
+    <button type="submit" class="btn btn-primary">Simpan</button>
+    <a class="btn" href="/pembayaran">Batal</a>
+  </div>
+</form>
+
+<script src="/js/modul-pembayaran.js"></script>
+<%- include('../partials/footer') %>
