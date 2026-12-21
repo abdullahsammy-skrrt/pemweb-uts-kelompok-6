@@ -1,107 +1,120 @@
-// Modul keluhan: toast, custom modal, event delegation, validasi Regex, live search
-(() => {
-// ===== Toast =====
-const toast = (teks, tipe = 'error') => {
-  const el = document.createElement('div');
-  el.className = `toast alert alert-${tipe}`;
-  el.textContent = teks;
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 3500);
-};
-const notif = document.querySelector('.alert:not(.toast)');
-if (notif) {
-  notif.classList.add('toast');
-  setTimeout(() => notif.classList.add('sembunyi'), 3500);
-}
+const kotak = document.getElementById('searchKeluhan');
+const filter = document.getElementById('filterStatus');
+const jumlahData = document.getElementById('jumlahData');
 
-// ===== Custom modal =====
+// Modal konfirmasi hapus (#modal-konfirmasi)
 const modal = document.getElementById('modal-konfirmasi');
-let formDipilih = null;
+const teksKonfirmasi = document.getElementById('konfirmasi-teks');
+const btnBatal = document.getElementById('konfirmasi-batal');
+const btnYa = document.getElementById('konfirmasi-ya');
+
+let formTarget = null;
+
+const tutup = () => {
+  modal?.classList.add('sembunyi');
+  formTarget = null;
+};
+
 const buka = (form, pesan) => {
-  formDipilih = form;
-  document.getElementById('konfirmasi-teks').textContent = pesan;
+  if (!form || !modal) return;
+  formTarget = form;
+  if (teksKonfirmasi) {
+    teksKonfirmasi.textContent = pesan || 'Yakin ingin menghapus data ini?';
+  }
   modal.classList.remove('sembunyi');
 };
-const tutup = () => modal.classList.add('sembunyi');
+
+btnBatal?.addEventListener('click', tutup);
+
 modal?.addEventListener('click', (e) => {
-  if (e.target.closest('#konfirmasi-ya')) formDipilih.submit();
-  else if (e.target === modal || e.target.closest('#konfirmasi-batal')) tutup();
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && modal) tutup();
+  if (e.target === modal) tutup();
 });
 
-// ===== Event delegation pada kontainer data =====
+btnYa?.addEventListener('click', () => {
+  if (!formTarget) return;
+  const formToSubmit = formTarget;
+  tutup();
+  formToSubmit.submit();
+});
+
+// Modal detail (#modal-detail)
+const modalDetail = document.getElementById('modal-detail');
+const tutupDetail = () => modalDetail?.classList.add('sembunyi');
+
+modalDetail?.addEventListener('click', (e) => {
+  if (e.target === modalDetail || e.target.closest('#detail-tutup')) tutupDetail();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  tutup();
+  tutupDetail();
+});
+
+// Event delegation tabel keluhan
 document.querySelectorAll('.tabel-wrap').forEach((wadah) => {
   wadah.addEventListener('click', (e) => {
+    const detail = e.target.closest('.btn-detail');
+    if (detail) {
+      const baris = detail.closest('tr');
+      if (!baris) return;
+
+      document.getElementById('detail-judul').textContent = baris.dataset.judul || '';
+      document.getElementById('detail-status').textContent = baris.dataset.status || '';
+      document.getElementById('detail-deskripsi').textContent = baris.dataset.deskripsi || '';
+      modalDetail?.classList.remove('sembunyi');
+      return;
+    }
+
     const tombol = e.target.closest('.form-hapus button');
     if (!tombol) return;
     e.preventDefault();
+
     const form = tombol.closest('form');
-    buka(form, form.dataset.pesan);
+    buka(form, form?.dataset.pesan);
   });
 });
 
-// ===== Validasi Regex real-time =====
-const aturan = {
-  id_kamar: [/^\d+$/, 'Pilih kamar.'],
-  judul: [/^[A-Za-z0-9 .,()\/-]{5,100}$/, 'Judul 5-100 karakter, tanpa simbol aneh.'],
-  deskripsi: [/^[\s\S]{10,500}$/, 'Deskripsi 10-500 karakter.'],
-  tanggal_lapor: [/^\d{4}-\d{2}-\d{2}$/, 'Isi tanggal lapor.']
-};
-const form = document.querySelector('form.form, #formKeluhan');
-const cariAturan = (input) => aturan[input.name?.startsWith('keterangan') ? 'keterangan' : input.name];
-const validasi = (input) => {
-  const [regex, pesan] = cariAturan(input);
-  const dilewati = input.closest('[hidden]') !== null;
-  const valid = dilewati || regex.test(input.value.trim());
-  let galat = input.nextElementSibling;
-  if (!galat?.classList.contains('galat')) {
-    galat = document.createElement('small');
-    galat.className = 'galat';
-    input.after(galat);
-  }
-  galat.textContent = valid ? '' : pesan;
-  input.classList.toggle('valid', valid && !dilewati);
-  input.classList.toggle('invalid', !valid);
-  return valid;
-};
-if (form) {
-  form.noValidate = true;
-  form.addEventListener('input', (e) => {
-    if (cariAturan(e.target)) validasi(e.target);
-  });
-  form.addEventListener('submit', (e) => {
-    const hasil = [...form.elements].filter(cariAturan).map(validasi);
-    if (hasil.includes(false)) {
-      e.preventDefault();
-      toast('Periksa kembali isian yang berwarna merah.');
-    }
-  });
-}
+// Live search + filter status + sinkron URL
+const saring = () => {
+  const kata = (kotak?.value || '').trim().toLowerCase();
+  const statusDipilih = (filter?.value || '').toLowerCase();
+  const barisList = Array.from(
+    document.querySelectorAll('#tabelKeluhanBody tr:not(#emptyRow):not(#noResultRow)')
+  );
+  const noResultRow = document.getElementById('noResultRow');
 
-// ===== Live search dan penghitung data =====
-const kotak = document.querySelector('.cari input[name="cari"], #searchKeluhan');
-if (kotak) {
-  const info = document.createElement('p');
-  info.className = 'catatan';
-  document.querySelector('.toolbar').after(info);
-  const saring = () => {
-    const kata = kotak.value.trim().toLowerCase();
-    let jumlah = 0;
-    document.querySelectorAll('tbody tr').forEach((item) => {
-      if (item.querySelector('.kosong, .text-center')) return;
-      const salinan = item.cloneNode(true);
-      salinan.querySelectorAll('.aksi, .actions, a, button').forEach((el) => {
-        if (!el.classList.contains('plat-link')) el.remove();
-      });
-      const cocok = salinan.textContent.toLowerCase().includes(kata);
-      item.hidden = !cocok;
-      if (cocok) jumlah++;
-    });
-    info.textContent = `Data tampil: ${jumlah}`;
-  };
-  kotak.addEventListener('input', saring);
-  saring();
-}
-})();
+  let kelihatan = 0;
+
+  barisList.forEach((item) => {
+    const salinan = item.cloneNode(true);
+    salinan.querySelectorAll('.actions').forEach((el) => el.remove());
+
+    const cocokKata = salinan.textContent.toLowerCase().includes(kata);
+    const statusItem = (item.dataset.status || '').toLowerCase();
+    const cocokStatus = !statusDipilih || statusItem === statusDipilih;
+    const cocok = cocokKata && cocokStatus;
+
+    item.classList.toggle('sembunyi', !cocok);
+    if (cocok) kelihatan += 1;
+  });
+
+  if (noResultRow) {
+    noResultRow.classList.toggle('sembunyi', kelihatan > 0 || barisList.length === 0);
+  }
+
+  if (jumlahData) {
+    jumlahData.textContent = `Total: ${kelihatan} data`;
+  }
+
+  const url = new URL(window.location.href);
+  if (statusDipilih) {
+    url.searchParams.set('status', statusDipilih);
+  } else {
+    url.searchParams.delete('status');
+  }
+  window.history.replaceState({}, '', url);
+};
+
+kotak?.addEventListener('input', saring);
+filter?.addEventListener('change', saring);
