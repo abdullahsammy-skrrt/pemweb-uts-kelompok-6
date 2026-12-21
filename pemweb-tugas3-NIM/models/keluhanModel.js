@@ -1,14 +1,23 @@
 const db = require('../config/db');
 
 const KeluhanModel = {
-  getAll: async () => {
+  getAll: async (status) => {
+    const params = [];
+    let where = '';
+
+    if (status && ['menunggu', 'diproses', 'selesai'].includes(status.toLowerCase())) {
+      where = 'WHERE LOWER(k.status) = ?';
+      params.push(status.toLowerCase());
+    }
+
     const [rows] = await db.query(`
       SELECT k.*, km.nomor_kamar, p.nama AS nama_penghuni
       FROM keluhan k
       JOIN kamar km ON k.id_kamar = km.id_kamar
       LEFT JOIN penghuni p ON k.id_penghuni = p.id_penghuni
+      ${where}
       ORDER BY k.tanggal_lapor DESC
-    `);
+    `, params);
     return rows;
   },
   getById: async (id) => {

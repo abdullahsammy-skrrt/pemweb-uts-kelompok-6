@@ -13,6 +13,12 @@
       placeholder="Cari kamar, penghuni, judul, atau status..."
       autocomplete="off"
     >
+    <select id="filterStatus" class="form-control">
+      <option value="" <%= !statusAktif ? 'selected' : '' %>>Semua status</option>
+      <option value="menunggu" <%= statusAktif === 'menunggu' ? 'selected' : '' %>>menunggu</option>
+      <option value="diproses" <%= statusAktif === 'diproses' ? 'selected' : '' %>>diproses</option>
+      <option value="selesai" <%= statusAktif === 'selesai' ? 'selected' : '' %>>selesai</option>
+    </select>
     <span id="jumlahData" class="badge">Total: <%= keluhanList.length %> data</span>
   </div>
 
@@ -35,7 +41,12 @@
           </tr>
         <% } else { %>
           <% keluhanList.forEach(item => { %>
-            <tr>
+            <% const statusNorm = String(item.status || '').toLowerCase(); %>
+            <tr
+              data-status="<%= statusNorm %>"
+              data-judul="<%= item.judul || '' %>"
+              data-deskripsi="<%= item.deskripsi || '' %>"
+            >
               <td><%= item.nomor_kamar || item.id_kamar %></td>
               <td><%= item.nama_penghuni || '-' %></td>
               <td><%= item.judul %></td>
@@ -45,11 +56,12 @@
                   : String(item.tanggal_lapor).slice(0, 10) %>
               </td>
               <td>
-                <span class="status-badge status-<%= item.status %>">
+                <span class="status-badge status-<%= statusNorm %>">
                   <%= item.status %>
                 </span>
               </td>
               <td class="actions">
+                <button type="button" class="btn btn-small btn-detail">Detail</button>
                 <a href="/keluhan/edit/<%= item.id_keluhan %>" class="btn btn-small">Edit</a>
                 <form method="POST" action="/keluhan/hapus/<%= item.id_keluhan %>" class="form-hapus" data-pesan="Hapus keluhan <%= item.judul %>?" style="display:inline">
                   <button type="submit" class="btn btn-small btn-danger">Hapus</button>
@@ -57,9 +69,23 @@
               </td>
             </tr>
           <% }) %>
+          <tr id="noResultRow" class="sembunyi">
+            <td colspan="6" class="text-center">Tidak ada data keluhan yang cocok dengan pencarian/filter.</td>
+          </tr>
         <% } %>
       </tbody>
     </table>
+  </div>
+</div>
+
+<div id="modal-detail" class="modal sembunyi" role="dialog" aria-modal="true">
+  <div class="modal-panel">
+    <h2 id="detail-judul"></h2>
+    <p><strong>Status:</strong> <span id="detail-status"></span></p>
+    <p id="detail-deskripsi"></p>
+    <div class="form-actions">
+      <button type="button" id="detail-tutup" class="btn">Tutup</button>
+    </div>
   </div>
 </div>
 
