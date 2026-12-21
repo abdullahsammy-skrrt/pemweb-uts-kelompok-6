@@ -1,116 +1,161 @@
-// Modul penghuni: toast, custom modal, event delegation, validasi Regex, live search
+// modul-penghuni.js - interaktivitas halaman daftar & formulir Penghuni (Vanilla JS ES6+)
 (() => {
-// ===== Toast =====
-const toast = (teks, tipe = 'error') => {
-  const el = document.createElement('div');
-  el.className = `toast alert alert-${tipe}`;
-  el.textContent = teks;
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 3500);
-};
-const notif = document.querySelector('.alert:not(.toast)');
-if (notif) {
-  notif.classList.add('toast');
-  setTimeout(() => notif.classList.add('sembunyi'), 3500);
-}
+  'use strict';
 
-// ===== Custom modal =====
-const modal = document.getElementById('modal-konfirmasi');
-let formDipilih = null;
-const buka = (form, pesan) => {
-  formDipilih = form;
-  document.getElementById('konfirmasi-teks').textContent = pesan;
-  modal.classList.remove('sembunyi');
-};
-const tutup = () => modal.classList.add('sembunyi');
-modal?.addEventListener('click', (e) => {
-  if (e.target.closest('#konfirmasi-ya')) formDipilih.submit();
-  else if (e.target === modal || e.target.closest('#konfirmasi-batal')) tutup();
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && modal) tutup();
-});
-
-// ===== Event delegation pada kontainer data =====
-document.querySelectorAll('.tabel-wrap').forEach((wadah) => {
-  wadah.addEventListener('click', (e) => {
-    const tombol = e.target.closest('.form-hapus button');
-    if (!tombol) return;
-    e.preventDefault();
-    const form = tombol.closest('form');
-    buka(form, form.dataset.pesan);
-  });
-});
-
-// Hapus banyak penghuni
-const formBanyak = document.getElementById('form-hapus-banyak');
-formBanyak?.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const n = document.querySelectorAll('input[name="ids"]:checked').length;
-  if (n) buka(formBanyak, `Hapus ${n} penghuni terpilih beserta riwayat pembayarannya?`);
-});
-
-// ===== Validasi Regex real-time =====
-const aturan = {
-  id_kamar: [/^\d+$/, 'Pilih kamar.'],
-  nama: [/^[A-Za-z .'-]{3,100}$/, 'Nama minimal 3 huruf, tanpa angka.'],
-  no_hp: [/^(0\d{9,13})?$/, 'No. HP diawali 0, 10-14 digit.'],
-  tanggal_masuk: [/^\d{4}-\d{2}-\d{2}$/, 'Isi tanggal masuk.'],
-  status: [/^(aktif|keluar)$/, 'Pilih status.']
-};
-const form = document.querySelector('form.form, #formKeluhan');
-const cariAturan = (input) => aturan[input.name?.startsWith('keterangan') ? 'keterangan' : input.name];
-const validasi = (input) => {
-  const [regex, pesan] = cariAturan(input);
-  const dilewati = input.closest('[hidden]') !== null;
-  const valid = dilewati || regex.test(input.value.trim());
-  let galat = input.nextElementSibling;
-  if (!galat?.classList.contains('galat')) {
-    galat = document.createElement('small');
-    galat.className = 'galat';
-    input.after(galat);
+  // ===== 1. Toast notifikasi =====
+  const notif = document.querySelector('.alert');
+  if (notif) {
+    notif.classList.add('toast');
+    notif.setAttribute('role', 'status');
+    setTimeout(() => notif.classList.add('sembunyi'), 4000);
   }
-  galat.textContent = valid ? '' : pesan;
-  input.classList.toggle('valid', valid && !dilewati);
-  input.classList.toggle('invalid', !valid);
-  return valid;
-};
-if (form) {
-  form.noValidate = true;
-  form.addEventListener('input', (e) => {
-    if (cariAturan(e.target)) validasi(e.target);
-  });
-  form.addEventListener('submit', (e) => {
-    const hasil = [...form.elements].filter(cariAturan).map(validasi);
-    if (hasil.includes(false)) {
-      e.preventDefault();
-      toast('Periksa kembali isian yang berwarna merah.');
-    }
-  });
-}
 
-// ===== Live search dan penghitung data =====
-const kotak = document.querySelector('.cari input[name="cari"], #searchKeluhan');
-if (kotak) {
-  const info = document.createElement('p');
-  info.className = 'catatan';
-  document.querySelector('.toolbar').after(info);
-  const saring = () => {
-    const kata = kotak.value.trim().toLowerCase();
-    let jumlah = 0;
-    document.querySelectorAll('tbody tr').forEach((item) => {
-      if (item.querySelector('.kosong, .text-center')) return;
-      const salinan = item.cloneNode(true);
-      salinan.querySelectorAll('.aksi, .actions, a, button').forEach((el) => {
-        if (!el.classList.contains('plat-link')) el.remove();
-      });
-      const cocok = salinan.textContent.toLowerCase().includes(kata);
-      item.hidden = !cocok;
-      if (cocok) jumlah++;
-    });
-    info.textContent = `Data tampil: ${jumlah}`;
+  // ===== 2. Modal konfirmasi kustom =====
+  const modal = document.getElementById('modal-konfirmasi');
+  let formTertunda = null; // form yang menunggu konfirmasi
+  let pemicu = null;       // tombol pembuka, fokus dikembalikan ke sini
+
+  const bukaModal = (form, pesan, tombol) => {
+    formTertunda = form;
+    pemicu = tombol;
+    document.getElementById('konfirmasi-teks').textContent = pesan;
+    modal.classList.remove('sembunyi');
+    document.body.classList.add('modal-terbuka');
+    document.getElementById('konfirmasi-batal').focus();
   };
-  kotak.addEventListener('input', saring);
-  saring();
-}
+
+  const tutupModal = () => {
+    modal.classList.add('sembunyi');
+    document.body.classList.remove('modal-terbuka');
+    formTertunda = null;
+    pemicu?.focus();
+  };
+
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal || e.target.closest('#konfirmasi-batal')) {
+        tutupModal(); // klik area luar atau tombol Batal
+      } else if (e.target.closest('#konfirmasi-ya')) {
+        formTertunda?.submit();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('sembunyi')) tutupModal();
+    });
+  }
+
+  // ===== 3. Tabel: event delegation + live search =====
+  const tbody = document.getElementById('tbody-penghuni');
+  if (tbody) {
+    const formBanyak = document.getElementById('form-hapus-banyak');
+    const tombolBanyak = document.getElementById('tombol-hapus-banyak');
+    const pilihSemua = document.getElementById('pilih-semua');
+    const inputCari = document.querySelector('.cari input[name="cari"]');
+    const jumlahTampil = document.getElementById('jumlah-tampil');
+    const barisKosong = document.getElementById('baris-tidak-cocok');
+    const baris = [...tbody.querySelectorAll('tr[data-cari]')];
+
+    const kotakTampil = () => baris
+      .filter((tr) => !tr.hidden)
+      .map((tr) => tr.querySelector('input[name="ids"]'));
+
+    const perbaruiPilihan = () => {
+      const kotak = kotakTampil();
+      const n = kotak.filter((k) => k.checked).length;
+      tombolBanyak.disabled = n === 0;
+      tombolBanyak.textContent = n > 0 ? `Hapus Terpilih (${n})` : 'Hapus Terpilih';
+      pilihSemua.checked = kotak.length > 0 && n === kotak.length;
+      pilihSemua.indeterminate = n > 0 && n < kotak.length;
+    };
+
+    const saring = () => {
+      const kata = inputCari.value.trim().toLowerCase();
+      baris.forEach((tr) => {
+        tr.hidden = !tr.dataset.cari.toLowerCase().includes(kata);
+        // baris tersembunyi tidak boleh ikut terhapus
+        if (tr.hidden) tr.querySelector('input[name="ids"]').checked = false;
+      });
+      const tampil = kotakTampil().length;
+      jumlahTampil.textContent = `Menampilkan ${tampil} dari ${baris.length} penghuni di halaman ini`;
+      barisKosong.hidden = !(baris.length > 0 && tampil === 0);
+      perbaruiPilihan();
+    };
+
+    // satu listener di induk untuk semua tombol Hapus
+    tbody.addEventListener('click', (e) => {
+      const tombol = e.target.closest('.form-hapus button');
+      if (!tombol) return;
+      e.preventDefault();
+      const form = tombol.closest('.form-hapus');
+      const nama = tombol.closest('tr').dataset.nama;
+      bukaModal(form, `${nama}: ${form.dataset.pesan}`, tombol);
+    });
+
+    tbody.addEventListener('change', (e) => {
+      if (e.target.closest('input[name="ids"]')) perbaruiPilihan();
+    });
+
+    pilihSemua.addEventListener('change', () => {
+      kotakTampil().forEach((k) => { k.checked = pilihSemua.checked; });
+      perbaruiPilihan();
+    });
+
+    formBanyak.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const n = kotakTampil().filter((k) => k.checked).length;
+      if (n === 0) return;
+      bukaModal(formBanyak, `Hapus ${n} penghuni terpilih? Riwayat pembayarannya juga ikut terhapus dan tidak bisa dikembalikan.`, tombolBanyak);
+    });
+
+    inputCari.addEventListener('input', saring);
+    saring();
+  }
+
+  // ===== 4. Validasi formulir real-time (Regex) =====
+  const form = document.querySelector('form.form');
+  if (form) {
+    const aturan = {
+      id_kamar: { pola: /^\d+$/, pesan: 'Pilih kamar terlebih dahulu.' },
+      nama: { pola: /^\p{L}[\p{L} .'-]{2,99}$/u, pesan: 'Nama 3-100 karakter, diawali huruf, tanpa angka.' },
+      no_hp: { pola: /^(?:\+62|62|0)8\d{7,11}$/, pesan: 'Contoh: 081234567890 atau +6281234567890.', opsional: true },
+      tanggal_masuk: { pola: /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, pesan: 'Tanggal masuk wajib diisi.' },
+      status: { pola: /^(aktif|keluar)$/, pesan: 'Pilih status penghuni.' }
+    };
+
+    const validasi = (field) => {
+      const { pola, pesan, opsional } = aturan[field.name];
+      const nilai = field.value.trim();
+      const kosongBoleh = opsional && nilai === '';
+      const sah = kosongBoleh || pola.test(nilai);
+
+      let galat = field.parentElement.querySelector('.galat');
+      if (!galat) {
+        galat = document.createElement('small');
+        galat.classList.add('galat');
+        field.parentElement.append(galat);
+      }
+      galat.textContent = sah ? '' : pesan;
+      field.classList.toggle('valid', sah && !kosongBoleh);
+      field.classList.toggle('invalid', !sah);
+      field.setAttribute('aria-invalid', String(!sah));
+      return sah;
+    };
+
+    const cek = (e) => {
+      if (aturan[e.target.name]) validasi(e.target);
+    };
+
+    form.noValidate = true; // ganti gelembung bawaan browser dengan pesan sendiri
+    form.addEventListener('input', cek);
+    form.addEventListener('change', cek);
+    form.addEventListener('submit', (e) => {
+      // map() dulu agar semua field diperiksa, bukan berhenti di galat pertama
+      const hasil = Object.keys(aturan).map((nama) => validasi(form.elements[nama]));
+      if (hasil.includes(false)) {
+        e.preventDefault();
+        form.querySelector('.invalid').focus();
+      }
+    });
+  }
 })();
