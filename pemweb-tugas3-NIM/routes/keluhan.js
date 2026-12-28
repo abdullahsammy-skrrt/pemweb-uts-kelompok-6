@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const keluhanController = require('../controllers/keluhanController');
+const keluhanController =
+  require('../controllers/keluhanController');
 
 router.get('/', keluhanController.index);
 router.get('/tambah', keluhanController.createForm);

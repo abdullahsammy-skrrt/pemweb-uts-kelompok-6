@@ -11,8 +11,8 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 // Middleware
-app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+app.use(express.urlencoded({ extended: true })); // baca data formulir POST
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Variabel yang tersedia di semua tampilan
@@ -31,6 +31,7 @@ app.use('/pembayaran', require('./routes/pembayaran'));
 app.use('/fasilitas/master', require('./routes/fasilitas'));
 app.use('/fasilitas', require('./routes/fasilitaskamar'));
 app.use('/keluhan', require('./routes/keluhan'));
+app.use('/api/keluhan', require('./routes/apiKeluhan'));
 
 // REST API Fasilitas - Milestone 2
 app.use('/api/fasilitas', require('./routes/fasilitasApiRoutes'));
