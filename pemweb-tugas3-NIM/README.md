@@ -62,3 +62,93 @@ Satu penghuni hanya boleh punya satu pembayaran per periode bulan (`UNIQUE (id_p
 ├── .env.example
 └── .gitignore
 ```
+## REST API Modul Keluhan & Maintenance
+
+### Penanggung Jawab
+- Nama: [Abdullah sami]
+- NIM: [42530018]
+- Modul: Keluhan & Maintenance
+
+### Kontrak Endpoint REST API
+
+| Method | Endpoint | Fungsi | Status Code |
+|---|---|---|---|
+| GET | `/api/keluhan` | Daftar keluhan | 200, 500 |
+| GET | `/api/keluhan/:id` | Detail keluhan | 200, 404, 500 |
+| POST | `/api/keluhan` | Tambah keluhan | 201, 400, 500 |
+| PUT | `/api/keluhan/:id` | Edit keluhan | 200, 400, 404, 500 |
+| DELETE | `/api/keluhan/:id` | Hapus keluhan | 200, 404, 500 |
+
+### Pencarian dan Filter
+
+- `/api/keluhan?q=AC`
+- `/api/keluhan?status=selesai`
+- `/api/keluhan?q=AC&status=selesai`
+
+### Contoh Request POST dan PUT
+
+Content-Type: application/json
+
+```json
+{
+  "id_kamar": 1,
+  "id_penghuni": 1,
+  "judul": "AC kamar tidak dingin",
+  "deskripsi": "AC perlu diperiksa dan dibersihkan.",
+  "tanggal_lapor": "2026-12-28",
+  "status": "menunggu"
+}
+```
+
+### Contoh Respons GET Berhasil (200)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Data keluhan berhasil dimuat.",
+  "total": 0,
+  "data": []
+}
+```
+
+GET detail dan PUT mengembalikan satu objek keluhan
+pada properti `data`. POST mengembalikan `insertId`
+beserta objek keluhan yang baru dibuat.
+
+### Contoh Respons DELETE (200)
+
+```json
+{
+  "sukses": true,
+  "pesan": "Keluhan berhasil dihapus."
+}
+```
+
+### Contoh Respons Error (404)
+
+```json
+{
+  "sukses": false,
+  "pesan": "Keluhan tidak ditemukan."
+}
+```
+
+### Implementasi Frontend
+
+- Fetch API menggunakan async/await.
+- Try...catch...finally.
+- CRUD tanpa full-page reload.
+- Live search menggunakan debounce.
+- Validasi Regex real-time.
+- Custom Modal dan Event Delegation.
+- DocumentFragment, textContent, dan replaceChildren.
+- Idle, Loading, Success, Empty, dan Error + Retry.
+- Pencegahan double-submit.
+
+### Pengujian
+
+- Pemeriksaan sintaks JavaScript: lulus.
+- Pemeriksaan sintaks template EJS: lulus.
+- Pengujian CRUD menggunakan mock data: berhasil dicoba.
+- Pengujian integrasi MySQL asli: perlu dilakukan bersama tim.
+- Peringatan npm audit: perlu ditinjau bersama tim.

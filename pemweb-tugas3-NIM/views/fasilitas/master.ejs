@@ -1,43 +1,90 @@
+
 <%- include('../partials/header', { judul: 'Jenis Fasilitas (Data Master)', aktif: 'fasilitas' }) %>
 
-<p class="catatan">Daftar jenis fasilitas yang bisa dipilih pada form Tambah/Edit Kamar. Kondisi fasilitas diatur per kamar, bukan di sini.</p>
+<link rel="stylesheet" href="/css/fasilitas-api.css">
+
+<p class="catatan">
+  Daftar jenis fasilitas yang bisa dipilih pada form Tambah/Edit Kamar.
+  Kondisi fasilitas diatur per kamar, bukan di sini.
+</p>
 
 <div class="toolbar">
-  <form method="GET" action="/fasilitas/master" class="cari">
-    <input type="search" name="cari" placeholder="Cari jenis fasilitas" value="<%= cari %>">
+  <form id="formCariFasilitas" class="cari">
+    <input type="search" id="cariFasilitas"
+      placeholder="Cari jenis fasilitas">
     <button type="submit" class="btn">Cari</button>
   </form>
+
   <span class="toolbar-aksi">
-    <a class="btn" href="/fasilitas">&larr; Fasilitas per Kamar</a>
-    <a class="btn btn-primary" href="/fasilitas/master/tambah">+ Tambah Jenis Fasilitas</a>
+    <a class="btn" href="/fasilitas">
+      &larr; Fasilitas per Kamar
+    </a>
+    <button type="button" class="btn btn-primary" id="btnTambah">
+      + Tambah Jenis Fasilitas
+    </button>
   </span>
 </div>
+
+<p id="statusFasilitas" class="catatan" role="status"></p>
 
 <div class="tabel-wrap">
   <table>
     <thead>
-      <tr><th>No</th><th>Jenis Fasilitas</th><th>Dipakai di</th><th>Aksi</th></tr>
-    </thead>
-    <tbody>
-      <% if (data.length === 0) { %>
-        <tr><td colspan="4" class="kosong">Tidak ada data.</td></tr>
-      <% } %>
-      <% data.forEach((r, i) => { %>
       <tr>
-        <td><%= offset + i + 1 %></td>
-        <td><%= r.nama_fasilitas %></td>
-        <td><%= r.jumlah_kamar %> kamar</td>
-        <td class="aksi">
-          <a class="btn btn-small" href="/fasilitas/master/<%= r.id_fasilitas %>/edit">Edit</a>
-          <form method="POST" action="/fasilitas/master/<%= r.id_fasilitas %>/hapus" onsubmit="return confirm('Yakin hapus jenis fasilitas ini?')">
-            <button type="submit" class="btn btn-small btn-danger">Hapus</button>
-          </form>
-        </td>
+        <th>No</th>
+        <th>Jenis Fasilitas</th>
+        <th>Dipakai di</th>
+        <th>Aksi</th>
       </tr>
-      <% }) %>
+    </thead>
+    <tbody id="tabelFasilitas">
+      <tr>
+        <td colspan="4" class="kosong">Memuat data...</td>
+      </tr>
     </tbody>
   </table>
 </div>
 
-<%- include('../partials/paginasi', { baseUrl: '/fasilitas/master' }) %>
+<dialog id="modalFasilitas" class="fas-dialog">
+  <h2 id="judulModal">Tambah Jenis Fasilitas</h2>
+
+  <form id="formFasilitas" novalidate>
+    <input type="hidden" id="idFasilitas">
+
+    <label for="namaFasilitas">Nama Fasilitas</label>
+    <input type="text" id="namaFasilitas"
+      name="nama_fasilitas" maxlength="50"
+      placeholder="Contoh: Meja Belajar">
+
+    <small id="galatNama" class="fas-galat"></small>
+
+    <div class="form-aksi">
+      <button type="button" class="btn" id="batalForm">
+        Batal
+      </button>
+      <button type="submit" class="btn btn-primary" id="btnSimpan">
+        Simpan
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="modalHapusFasilitas" class="fas-dialog">
+  <h2>Konfirmasi Hapus</h2>
+  <p id="pesanHapus"></p>
+
+  <div class="form-aksi">
+    <button type="button" class="btn" id="batalHapus">
+      Batal
+    </button>
+    <button type="button" class="btn btn-danger" id="btnHapus">
+      Hapus
+    </button>
+  </div>
+</dialog>
+
+<div id="toastFasilitas" class="fas-toast" role="status" hidden></div>
+
+<script src="/js/modul-fasilitas-api.js" defer></script>
+
 <%- include('../partials/footer') %>
