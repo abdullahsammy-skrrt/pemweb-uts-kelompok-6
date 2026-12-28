@@ -1,15 +1,20 @@
-// routes/pembayaran.js - hanya memetakan URL ke fungsi di controllers/pembayaranController.js
 const express = require('express');
-const c = require('../controllers/pembayaranController');
-const { cekId } = require('../controllers/helpers');
 const router = express.Router();
-router.param('id', cekId('/pembayaran')); // tolak :id yang bukan angka
+const controller = require('../controllers/pembayaranController');
+const apiController = require('../controllers/pembayaranApiController');
 
-router.get('/', c.daftar);
-router.get('/tambah', c.formTambah);
-router.post('/tambah', c.simpan);
-router.get('/:id/edit', c.formEdit);
-router.post('/:id/edit', c.perbarui);
-router.post('/:id/hapus', c.hapus);
+// Rute halaman EJS
+router.get('/', controller.tampilDaftar);
+router.get('/tambah', controller.tampilFormTambah);
+router.get('/:id/edit', controller.tampilFormEdit);
+
+// Rute RESTful JSON API (akan dipasang di /api/pembayaran pada app.js)
+const apiRouter = express.Router();
+apiRouter.get('/', apiController.apiDaftar);
+apiRouter.get('/:id', apiController.apiDetail);
+apiRouter.post('/', apiController.apiBuat);
+apiRouter.put('/:id', apiController.apiUbah);
+apiRouter.delete('/:id', apiController.apiHapus);
 
 module.exports = router;
+module.exports.apiRouter = apiRouter;

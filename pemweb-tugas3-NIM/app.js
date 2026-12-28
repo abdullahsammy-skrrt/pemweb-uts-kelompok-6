@@ -12,10 +12,9 @@ app.set('views', path.join(__dirname, 'views'));
 
 // Middleware
 app.use(express.json());
-app.use(express.urlencoded({ extended: true })); // baca data formulir POST
+app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Variabel yang tersedia di semua tampilan
 app.use((req, res, next) => {
   res.locals.pesan = req.query.pesan || '';
   res.locals.tipe = req.query.tipe === 'error' ? 'error' : 'sukses';
@@ -25,9 +24,14 @@ app.use((req, res, next) => {
 
 // Routes halaman
 app.get('/', (req, res) => res.redirect('/kamar'));
+
+const pembayaranRoutes = require('./routes/pembayaran');
+
+app.use('/api/pembayaran', pembayaranRoutes.apiRouter);
+app.use('/pembayaran', pembayaranRoutes);
+
 app.use('/kamar', require('./routes/kamar'));
 app.use('/penghuni', require('./routes/penghuni'));
-app.use('/pembayaran', require('./routes/pembayaran'));
 app.use('/fasilitas/master', require('./routes/fasilitas'));
 app.use('/fasilitas', require('./routes/fasilitaskamar'));
 app.use('/keluhan', require('./routes/keluhan'));
