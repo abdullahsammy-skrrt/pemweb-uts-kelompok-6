@@ -9,6 +9,8 @@ const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
+app.use(express.json());
+
 app.use(express.urlencoded({ extended: true })); // baca data formulir POST
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -27,6 +29,7 @@ app.use('/pembayaran', require('./routes/pembayaran'));
 app.use('/fasilitas/master', require('./routes/fasilitas')); // harus SEBELUM /fasilitas
 app.use('/fasilitas', require('./routes/fasilitaskamar'));
 app.use('/keluhan', require('./routes/keluhan'));
+app.use('/api/keluhan', require('./routes/apiKeluhan'));
 
 app.use((req, res) => res.status(404).send('Halaman tidak ditemukan'));
 app.use((err, req, res, next) => {
