@@ -9,10 +9,10 @@ const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-app.use(express.urlencoded({ extended: true })); // baca data formulir POST
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Variabel yang tersedia di semua tampilan
 app.use((req, res, next) => {
   res.locals.pesan = req.query.pesan || '';
   res.locals.tipe = req.query.tipe === 'error' ? 'error' : 'sukses';
@@ -21,6 +21,12 @@ app.use((req, res, next) => {
 });
 
 app.get('/', (req, res) => res.redirect('/kamar'));
+
+const pembayaranRoutes = require('./routes/pembayaran');
+
+app.use('/api/pembayaran', pembayaranRoutes.apiRouter);
+app.use('/pembayaran', pembayaranRoutes);
+
 app.use('/kamar', require('./routes/kamar'));
 app.use('/penghuni', require('./routes/penghuni'));
 app.use('/pembayaran', require('./routes/pembayaran'));
