@@ -1,0 +1,108 @@
+<%- include('../partials/header', { judul: keluhan ? 'Edit Keluhan' : 'Tambah Keluhan', aktif: 'keluhan' }) %>
+
+<div>
+  <div class="page-header">
+    <a href="/keluhan" class="btn btn-secondary">Kembali</a>
+  </div>
+
+  <%
+    const tanggalNilai = keluhan && keluhan.tanggal_lapor
+      ? (keluhan.tanggal_lapor instanceof Date
+          ? keluhan.tanggal_lapor.toISOString().slice(0, 10)
+          : String(keluhan.tanggal_lapor).slice(0, 10))
+      : new Date().toISOString().slice(0, 10);
+  %>
+
+  <form
+    id="formKeluhan"
+    method="POST"
+    action="<%= keluhan ? '/keluhan/edit/' + keluhan.id_keluhan : '/keluhan/tambah' %>"
+    novalidate
+  >
+    <div class="form-group">
+      <label for="id_kamar">Kamar</label>
+      <select id="id_kamar" name="id_kamar" required>
+        <option value="">-- Pilih Kamar --</option>
+        <% (kamarList || []).forEach(k => { %>
+          <option
+            value="<%= k.id_kamar %>"
+            <%= keluhan && Number(keluhan.id_kamar) === Number(k.id_kamar) ? 'selected' : '' %>
+          >
+            <%= k.nomor_kamar %>
+          </option>
+        <% }) %>
+      </select>
+      <small id="errorKamar" class="error-msg"></small>
+    </div>
+
+    <div class="form-group">
+      <label for="id_penghuni">Penghuni (Opsional)</label>
+      <select id="id_penghuni" name="id_penghuni">
+        <option value="">-- Tidak Ditentukan --</option>
+        <% (penghuniList || []).forEach(p => { %>
+          <option
+            value="<%= p.id_penghuni %>"
+            <%= keluhan && Number(keluhan.id_penghuni) === Number(p.id_penghuni) ? 'selected' : '' %>
+          >
+            <%= p.nama %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="judul">Judul Keluhan</label>
+      <input
+        type="text"
+        id="judul"
+        name="judul"
+        value="<%= keluhan ? keluhan.judul : '' %>"
+        placeholder="Contoh: AC kamar tidak dingin"
+        required
+      >
+      <small id="errorJudul" class="error-msg"></small>
+    </div>
+
+    <div class="form-group">
+      <label for="deskripsi">Deskripsi</label>
+      <textarea
+        id="deskripsi"
+        name="deskripsi"
+        rows="4"
+        placeholder="Jelaskan detail keluhan atau kerusakan..."
+        required
+      ><%= keluhan ? keluhan.deskripsi : '' %></textarea>
+      <small id="errorDeskripsi" class="error-msg"></small>
+    </div>
+
+    <div class="form-group">
+      <label for="tanggal_lapor">Tanggal Lapor</label>
+      <input
+        type="date"
+        id="tanggal_lapor"
+        name="tanggal_lapor"
+        value="<%= tanggalNilai %>"
+        required
+      >
+      <small id="errorTanggal" class="error-msg"></small>
+    </div>
+
+    <div class="form-group">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <% const statusAktif = keluhan ? keluhan.status : 'menunggu'; %>
+        <option value="menunggu" <%= statusAktif === 'menunggu' ? 'selected' : '' %>>menunggu</option>
+        <option value="diproses" <%= statusAktif === 'diproses' ? 'selected' : '' %>>diproses</option>
+        <option value="selesai" <%= statusAktif === 'selesai' ? 'selected' : '' %>>selesai</option>
+      </select>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Simpan</button>
+      <a href="/keluhan" class="btn btn-secondary">Batal</a>
+    </div>
+  </form>
+</div>
+
+<script src="/js/modul-keluhan.js"></script>
+<%- include('../partials/footer') %>

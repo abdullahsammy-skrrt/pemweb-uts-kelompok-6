@@ -1,0 +1,52 @@
+<%- include('../partials/header', { judul: 'Fasilitas per Kamar', aktif: 'fasilitas' }) %>
+
+<div class="toolbar">
+  <form method="GET" action="/fasilitas" class="cari">
+    <input type="search" name="cari" placeholder="Cari nomor kamar atau fasilitas" value="<%= cari %>">
+    <button type="submit" class="btn">Cari</button>
+  </form>
+  <a class="btn btn-primary" href="/fasilitas/master">Kelola Jenis Fasilitas</a>
+</div>
+
+<% if (kamar.length === 0) { %>
+  <div class="tabel-wrap"><p class="kosong-blok">Tidak ada data.</p></div>
+<% } %>
+
+<div class="kartu-daftar">
+  <% kamar.forEach(k => {
+       const rusak = k.fasilitas.filter(f => f.kondisi === 'rusak').length; %>
+    <section class="kartu-kamar">
+      <header class="kartu-kepala">
+        <h2>Kamar <span class="plat"><%= k.nomor_kamar %></span></h2>
+        <span class="kartu-info">
+          <%= k.fasilitas.length %> fasilitas<% if (rusak > 0) { %> &middot; <span class="teks-rusak"><%= rusak %> rusak</span><% } %>
+        </span>
+        <a class="btn btn-small" href="/kamar/<%= k.id_kamar %>/edit">Atur Fasilitas</a>
+      </header>
+      <% if (k.fasilitas.length === 0) { %>
+        <p class="catatan">Belum ada fasilitas. Tambahkan lewat <a href="/kamar/<%= k.id_kamar %>/edit">Edit Kamar</a>.</p>
+      <% } else { %>
+        <ul class="fas-list">
+          <% k.fasilitas.forEach(f => { %>
+            <li>
+              <span class="fas-nama"><%= f.nama_fasilitas %></span>
+              <span class="badge badge-<%= f.kondisi %>"><%= f.kondisi === 'rusak' ? 'Rusak' : 'Baik' %></span>
+              <% if (f.kondisi === 'rusak' && f.keterangan) { %><span class="fas-ket">(<%= f.keterangan %>)</span><% } %>
+              <span class="aksi">
+                <a class="btn btn-small" href="/fasilitas/alokasi/<%= f.id_fasilitas_kamar %>/edit">Update Kondisi</a>
+                <form method="POST" action="/fasilitas/alokasi/<%= f.id_fasilitas_kamar %>/hapus" class="form-hapus" data-pesan="Lepas fasilitas ini dari kamar <%= k.nomor_kamar %>?">
+                  <button type="submit" class="btn btn-small btn-danger">Lepas</button>
+                </form>
+              </span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+  <% }) %>
+</div>
+
+<%- include('../partials/paginasi', { baseUrl: '/fasilitas' }) %>
+<%- include('../partials/modal-hapus') %>
+<script src="/js/modul-fasilitas.js"></script>
+<%- include('../partials/footer') %>

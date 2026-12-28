@@ -1,0 +1,18 @@
+<%- include('../partials/header', { judul: 'Data Kamar', aktif: 'kamar' }) %>
+<p class="catatan" id="cuaca" aria-live="polite"></p>
+<div class="toolbar">
+  <div class="cari"><input type="search" id="q" placeholder="Cari nomor, tipe, atau status" aria-label="Cari kamar"></div>
+  <button type="button" class="btn btn-primary" id="tambah">+ Tambah Kamar</button>
+</div>
+<p id="status" class="catatan" role="status"></p>
+<div class="tabel-wrap"><table>
+  <thead><tr><th>Kamar</th><th>Tipe</th><th>Harga / Bulan</th><th>Status</th><th>Aksi</th></tr></thead>
+  <tbody id="isi"></tbody>
+</table></div>
+<div id="modal" class="modal sembunyi" role="dialog" aria-modal="true"><div class="modal-panel">
+  <h2 id="modal-judul"></h2>
+  <form id="form" class="form" novalidate></form>
+</div></div>
+<script src="/js/api/inti.js"></script>
+<script src="/js/modul-kamar.js"></script>
+<%- include('../partials/footer') %>

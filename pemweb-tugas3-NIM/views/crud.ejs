@@ -1,0 +1,15 @@
+<%- include('partials/header', { judul, aktif }) %>
+<p class="catatan" id="cuaca" aria-live="polite"></p>
+<div class="toolbar">
+  <div class="cari"><input type="search" id="q" placeholder="Cari..." aria-label="Cari"></div>
+  <span><% if (aktif === 'fasilitas') { %><a class="btn" href="/fasilitas">Per Kamar</a> <a class="btn" href="/fasilitas/master">Jenis</a> <% } %><button type="button" class="btn btn-primary" id="tambah">+ Tambah</button></span>
+</div>
+<p id="status" class="catatan" role="status"></p>
+<div class="tabel-wrap"><table><thead id="kepala"></thead><tbody id="isi"></tbody></table></div>
+<div id="modal" class="modal sembunyi" role="dialog" aria-modal="true"><div class="modal-panel">
+  <h2 id="modal-judul"></h2>
+  <form id="form" class="form" novalidate></form>
+</div></div>
+<script src="/js/api/inti.js"></script>
+<script src="/js/api/<%= modul %>.js"></script>
+<%- include('partials/footer') %>

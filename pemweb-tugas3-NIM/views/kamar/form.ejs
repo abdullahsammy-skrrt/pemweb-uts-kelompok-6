@@ -1,0 +1,30 @@
+<%- include('../partials/header', { judul: item ? 'Edit Kamar' : 'Tambah Kamar', aktif: 'kamar' }) %>
+
+<form method="POST" action="<%= action %>" class="form form-lebar">
+  <label>Nomor Kamar
+    <input type="text" name="nomor_kamar" required maxlength="10" value="<%= item ? (item.nomor_kamar ?? '') : '' %>">
+  </label>
+  <label>Tipe
+    <input type="text" name="tipe" maxlength="30" value="<%= item ? (item.tipe ?? '') : '' %>">
+  </label>
+  <label>Harga per Bulan (Rp)
+    <input type="number" name="harga_bulanan" required min="0" value="<%= item ? (item.harga_bulanan ?? '') : '' %>">
+  </label>
+  <label>Status
+    <select name="status" required>
+      <% ['kosong', 'terisi', 'perbaikan'].forEach(s => { %>
+        <option value="<%= s %>" <%= item && item.status === s ? 'selected' : '' %>><%= s %></option>
+      <% }) %>
+    </select>
+  </label>
+
+  <%- include('../partials/pilih-fasilitas') %>
+
+  <div class="form-aksi">
+    <button type="submit" class="btn btn-primary">Simpan</button>
+    <a class="btn" href="/kamar">Batal</a>
+  </div>
+</form>
+
+<script src="/js/modul-kamar.js"></script>
+<%- include('../partials/footer') %>

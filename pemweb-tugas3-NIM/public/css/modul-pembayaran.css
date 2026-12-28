@@ -1,0 +1,46 @@
+/* modul-pembayaran.css - tambahan gaya khusus modul Pembayaran (toast, filter, pratinjau).
+   Dipisah dari style.css supaya tidak bentrok saat merge antaranggota tim. */
+
+/* Status "tertagih" belum punya warna di style.css */
+.badge-tertagih { color: #92400e; background: #fef3c7; }
+
+/* ---------- Toast ---------- */
+.toast-area {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: grid;
+  gap: 8px;
+  width: min(340px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.toast-item {
+  margin: 0;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .25s ease, transform .25s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+}
+.toast-item.tampil { opacity: 1; transform: none; }
+
+/* ---------- Filter cepat + penghitung ---------- */
+.filter-live { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+.filter-live input { flex: 1 1 260px; max-width: 360px; }
+.filter-info { display: flex; flex-wrap: wrap; gap: 4px 16px; color: #555; font-size: 14px; }
+.filter-info #info-total { font-weight: 600; color: #111; }
+tr[hidden] { display: none; }
+.aksi form { display: inline; }
+
+/* ---------- Pratinjau di form ---------- */
+.pratinjau { padding: 12px 14px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; }
+.pratinjau h2 { margin: 0 0 6px; font-size: 16px; color: #2563eb; }
+.pratinjau .catatan { margin: 0 0 6px; }
+
+/* ---------- Pesan galat inline ---------- */
+.form .galat { font-size: 13px; line-height: 1.35; }
+.form .galat[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-item { transition: none; transform: none; }
+}

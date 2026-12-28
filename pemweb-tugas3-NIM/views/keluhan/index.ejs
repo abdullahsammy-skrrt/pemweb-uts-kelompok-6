@@ -1,0 +1,94 @@
+<%- include('../partials/header', { judul: 'Keluhan & Maintenance', aktif: 'keluhan' }) %>
+
+<div>
+  <div class="page-header">
+    <a href="/keluhan/tambah" class="btn btn-primary">+ Tambah Keluhan</a>
+  </div>
+
+  <div class="toolbar">
+    <input
+      type="text"
+      id="searchKeluhan"
+      class="form-control"
+      placeholder="Cari kamar, penghuni, judul, atau status..."
+      autocomplete="off"
+    >
+    <select id="filterStatus" class="form-control">
+      <option value="" <%= !statusAktif ? 'selected' : '' %>>Semua status</option>
+      <option value="menunggu" <%= statusAktif === 'menunggu' ? 'selected' : '' %>>menunggu</option>
+      <option value="diproses" <%= statusAktif === 'diproses' ? 'selected' : '' %>>diproses</option>
+      <option value="selesai" <%= statusAktif === 'selesai' ? 'selected' : '' %>>selesai</option>
+    </select>
+    <span id="jumlahData" class="badge">Total: <%= keluhanList.length %> data</span>
+  </div>
+
+  <div class="tabel-wrap">
+    <table class="">
+      <thead>
+        <tr>
+          <th>Kamar</th>
+          <th>Penghuni</th>
+          <th>Judul</th>
+          <th>Tanggal Lapor</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tabelKeluhanBody">
+        <% if (!keluhanList || keluhanList.length === 0) { %>
+          <tr id="emptyRow">
+            <td colspan="6" class="text-center">Belum ada data keluhan.</td>
+          </tr>
+        <% } else { %>
+          <% keluhanList.forEach(item => { %>
+            <% const statusNorm = String(item.status || '').toLowerCase(); %>
+            <tr
+              data-status="<%= statusNorm %>"
+              data-judul="<%= item.judul || '' %>"
+              data-deskripsi="<%= item.deskripsi || '' %>"
+            >
+              <td><%= item.nomor_kamar || item.id_kamar %></td>
+              <td><%= item.nama_penghuni || '-' %></td>
+              <td><%= item.judul %></td>
+              <td>
+                <%= item.tanggal_lapor instanceof Date
+                  ? item.tanggal_lapor.toISOString().slice(0, 10)
+                  : String(item.tanggal_lapor).slice(0, 10) %>
+              </td>
+              <td>
+                <span class="status-badge status-<%= statusNorm %>">
+                  <%= item.status %>
+                </span>
+              </td>
+              <td class="actions">
+                <button type="button" class="btn btn-small btn-detail">Detail</button>
+                <a href="/keluhan/edit/<%= item.id_keluhan %>" class="btn btn-small">Edit</a>
+                <form method="POST" action="/keluhan/hapus/<%= item.id_keluhan %>" class="form-hapus" data-pesan="Hapus keluhan <%= item.judul %>?" style="display:inline">
+                  <button type="submit" class="btn btn-small btn-danger">Hapus</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+          <tr id="noResultRow" class="sembunyi">
+            <td colspan="6" class="text-center">Tidak ada data keluhan yang cocok dengan pencarian/filter.</td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="modal-detail" class="modal sembunyi" role="dialog" aria-modal="true">
+  <div class="modal-panel">
+    <h2 id="detail-judul"></h2>
+    <p><strong>Status:</strong> <span id="detail-status"></span></p>
+    <p id="detail-deskripsi"></p>
+    <div class="form-actions">
+      <button type="button" id="detail-tutup" class="btn">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/modal-hapus') %>
+<script src="/js/modul-keluhan.js"></script>
+<%- include('../partials/footer') %>
