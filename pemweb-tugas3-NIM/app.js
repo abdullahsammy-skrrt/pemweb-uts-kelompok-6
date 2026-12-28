@@ -34,6 +34,7 @@ app.use('/keluhan', require('./routes/keluhan'));
 
 // REST API Fasilitas - Milestone 2
 app.use('/api/fasilitas', require('./routes/fasilitasApiRoutes'));
+app.use('/api/fasilitas-kamar', require('./routes/fasilitasKamarApiRoutes'));
 
 // Penanganan halaman atau endpoint tidak ditemukan
 app.use((req, res) => {
