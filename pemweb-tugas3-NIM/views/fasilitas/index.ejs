@@ -1,52 +1,131 @@
 <%- include('../partials/header', { judul: 'Fasilitas per Kamar', aktif: 'fasilitas' }) %>
 
+<link rel="stylesheet" href="/css/fasilitas-api.css">
+
+<style>
+  #fkDialog {
+    margin: auto;
+    box-sizing: border-box;
+  }
+
+  #fkDialog select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    font: inherit;
+  }
+
+  #fkDialog label {
+    margin-top: 14px;
+  }
+
+  #fkDialog [hidden],
+  #fkNav[hidden],
+  #fkRetry[hidden] {
+    display: none;
+  }
+
+  #fkNav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  #fkStatus[data-state="error"] {
+    color: #b91c1c;
+  }
+
+  #fkList .kartu-kepala {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  #fkList .fas-ket {
+    overflow-wrap: anywhere;
+  }
+</style>
+
 <div class="toolbar">
-  <form method="GET" action="/fasilitas" class="cari">
-    <input type="search" name="cari" placeholder="Cari nomor kamar atau fasilitas" value="<%= cari %>">
-    <button type="submit" class="btn">Cari</button>
+  <form id="fkSearch" class="cari">
+    <input
+      id="fkQuery"
+      type="search"
+      aria-label="Cari nomor kamar atau fasilitas"
+      placeholder="Cari nomor kamar atau fasilitas"
+      value="<%= cari %>"
+    >
+    <button class="btn">Cari</button>
   </form>
-  <a class="btn btn-primary" href="/fasilitas/master">Kelola Jenis Fasilitas</a>
+
+  <a class="btn btn-primary" href="/fasilitas/master">
+    Kelola Jenis Fasilitas
+  </a>
 </div>
 
-<% if (kamar.length === 0) { %>
-  <div class="tabel-wrap"><p class="kosong-blok">Tidak ada data.</p></div>
-<% } %>
+<p class="catatan" id="fkStatus" role="status">
+  Memuat kamar...
+</p>
 
-<div class="kartu-daftar">
-  <% kamar.forEach(k => {
-       const rusak = k.fasilitas.filter(f => f.kondisi === 'rusak').length; %>
-    <section class="kartu-kamar">
-      <header class="kartu-kepala">
-        <h2>Kamar <span class="plat"><%= k.nomor_kamar %></span></h2>
-        <span class="kartu-info">
-          <%= k.fasilitas.length %> fasilitas<% if (rusak > 0) { %> &middot; <span class="teks-rusak"><%= rusak %> rusak</span><% } %>
-        </span>
-        <a class="btn btn-small" href="/kamar/<%= k.id_kamar %>/edit">Atur Fasilitas</a>
-      </header>
-      <% if (k.fasilitas.length === 0) { %>
-        <p class="catatan">Belum ada fasilitas. Tambahkan lewat <a href="/kamar/<%= k.id_kamar %>/edit">Edit Kamar</a>.</p>
-      <% } else { %>
-        <ul class="fas-list">
-          <% k.fasilitas.forEach(f => { %>
-            <li>
-              <span class="fas-nama"><%= f.nama_fasilitas %></span>
-              <span class="badge badge-<%= f.kondisi %>"><%= f.kondisi === 'rusak' ? 'Rusak' : 'Baik' %></span>
-              <% if (f.kondisi === 'rusak' && f.keterangan) { %><span class="fas-ket">(<%= f.keterangan %>)</span><% } %>
-              <span class="aksi">
-                <a class="btn btn-small" href="/fasilitas/alokasi/<%= f.id_fasilitas_kamar %>/edit">Update Kondisi</a>
-                <form method="POST" action="/fasilitas/alokasi/<%= f.id_fasilitas_kamar %>/hapus" class="form-hapus" data-pesan="Lepas fasilitas ini dari kamar <%= k.nomor_kamar %>?">
-                  <button type="submit" class="btn btn-small btn-danger">Lepas</button>
-                </form>
-              </span>
-            </li>
-          <% }) %>
-        </ul>
-      <% } %>
-    </section>
-  <% }) %>
-</div>
+<button hidden class="btn" id="fkRetry">
+  Coba lagi
+</button>
 
-<%- include('../partials/paginasi', { baseUrl: '/fasilitas' }) %>
-<%- include('../partials/modal-hapus') %>
-<script src="/js/modul-fasilitas.js"></script>
+<div id="fkList" class="kartu-daftar"></div>
+
+<nav id="fkNav" aria-label="Halaman kamar" hidden>
+  <button id="fkPrev" class="btn">Sebelumnya</button>
+  <span id="fkPage"></span>
+  <button id="fkNext" class="btn">Berikutnya</button>
+</nav>
+
+<dialog class="fas-dialog" id="fkDialog" aria-labelledby="fkTitle">
+  <form id="fkForm">
+
+    <h2 id="fkTitle"></h2>
+    <p id="fkInfo"></p>
+
+    <label id="fkChoice">
+      Jenis fasilitas
+      <select id="fkFacility" required></select>
+    </label>
+
+    <label id="fkCondition">
+      Kondisi
+      <select id="fkState">
+        <option value="baik">Baik</option>
+        <option value="rusak">Rusak</option>
+      </select>
+    </label>
+
+    <label id="fkDescription">
+      Keterangan kerusakan
+      <input
+        id="fkNote"
+        maxlength="100"
+        placeholder="Contoh: Tidak bisa dinyalakan"
+      >
+    </label>
+
+    <small id="fkError" role="alert" class="fas-galat"></small>
+
+    <div class="form-aksi">
+      <button type="button" id="fkCancel" class="btn">
+        Batal
+      </button>
+
+      <button id="fkSave" class="btn btn-primary">
+        Simpan
+      </button>
+    </div>
+
+  </form>
+</dialog>
+
+<div class="fas-toast" role="status" id="fkToast" hidden></div>
+
+<script defer src="/js/fasilitas-kamar-api.js"></script>
+
 <%- include('../partials/footer') %>
